@@ -1,6 +1,6 @@
 
 Documentation:
-* [[Gdnsd]] - The daemon iself
+* [[Gdnsd]] - The daemon itself
 * [[GdnsdConfig]] - Configfile syntax
 * [[GdnsdZonefile]] - Zonefile syntax
 * Plugins:
