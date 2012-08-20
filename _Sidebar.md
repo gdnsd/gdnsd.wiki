@@ -1,4 +1,3 @@
-
 Documentation:
 * [[Gdnsd]] - The daemon itself
 * [[GdnsdConfig]] - Configfile syntax
@@ -13,3 +12,6 @@ Documentation:
     * [[GdnsdGeoipTest]] - For plugin_geoip
     * [[GdnsdManual]] - Misc
     * [[GdnsdPluginApi]] - Not very stable
+
+Development:
+* [[Status]] - Current state and short-term planning

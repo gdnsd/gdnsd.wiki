@@ -1,4 +1,3 @@
-
 ## Welcome to gdnsd's wiki!
 
 See the sidebar on the right for the documentation links.
