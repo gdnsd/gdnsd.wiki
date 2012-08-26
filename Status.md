@@ -1,20 +1,11 @@
-
 This partly just so I can think out loud a bit.  Feedback and/or patches and/or ideas welcome :)
 
 ## 1.7.x:
 
 The work to relayout the FS (/srv/gdnsd/ stuff) has been complete for a while.
-The next layer was the automatic zone reloading, which is now largely complete.  The biggest missing chunk of work on that right now is refactoring the "zlist" code to handle the subzone case better (below).  Assuming your set of zones doesn't ever include subzones of other zones, the current dev branch should more or less work correctly now for auto-reload, modulo unknown bugs.
+The zone reloading stuff for rfc1035 zonefiles looks complete to me now, but needs manual testing (and perhaps more testsuite tests as well, although I'm not sure how to structure those yet given the timing dependencies...).  The final verdict on subzones is that they get loaded into memory, but are hidden by any extant parent zone until that parent zone is deleted.
 
-### Subzones:
-
-I had original deprecated subzones and declared that they wouldn't work at all in 1.7.x.  For a moment it looked like the new zlist code actually created a neat automatic solution for them, but it turns out I just wasn't thinking of all of the corner cases at the time.  So, they still won't be supported in any real sense.  However, the current code is very confused by them.  Depending on order-of-operations and such, it will sometimes warn about them and sometimes not, and sometimes hide their data or suppress the "wrong" zone in deciding what to expose.  It's just bad all around.
-
-It's helpful to go over how the zlist code currently handles duplicate zones from different sources (e.g. RFC1035 files "example.com" and "EXAMPLE.COM", or in the future say RFC1035 -vs- DJB -vs- SQL for the same zone).  Because there can be multiple sources for one zone, and because the order of operations isn't a very sane determinant, we can't just use a naive model of "whichever one is loaded last wins, and the others are deleted".  All zone sources that exist (as in, their source "files" still exist on disk) have to have zone data loaded in memory so that when another preferred source for the same zone goes away, we can swap in the best remaining candidate.  Otherwise we can get odd cases where a sequence of operations leads to a zone not existing for runtime lookups when it does exist in some form on disk.  For example, user creates "example.com", then creates new variant "EXAMPLE.COM", then deletes "EXAMPLE.COM" from disk.  The runtime needs to be able to fallback to the "example.com" data in that case.
-
-Really, the same sort of problems (and solution logic) applies to the subzones issue.  We can't just error/warn on them and ignore them, or order-of-operations creates discontinuities between the current on-disk set of data and the runtime query-able set of data.  The solution is that the zlist data structure, which is currently just a hash by zone name, needs to become a tree-by-DNS-labels starting at the root (much like ltree is within a zone's data), and we need to load all zone data into this tree regardless of subzone/superzone status.  The runtime lookup algorithm will start at the root and take the first defined zone in the query path, and thus superzones will block subzone data for lookups.  However this allows subzone updates to continue to be processed correctly by the data reloader, and allows subzone data to appear for runtime queries when the blocking parent zone is deleted from disk.
-
-So, the major work item here is: "convert zlist from a hash-by-zone-name to a tree-by-DNS-label", and the assorted obvious lookup/modify logic changes.  The equivalent of zlist was a tree once before IIRC, so I may just be able to pull up some old code for much of this, I'll have to go look to be sure.
+The ztree code really begs for better status output, and reading syslog lines is woefully insufficient for tracking the rather complex state things can get into.  Probably need another HTTP status page that's just for zone info (which zones are currently available for query, from what sources, and what alternate sources and/or subzones are being hidden by a given zone).  Probably need to roll this into the longer-term work to provide a real admin API of some kind and make the HTTP stuff subsidiary to that code/data (and use a real http library instead of the raw text homebrew crap that's used now).
 
 ### Timeline:
 
