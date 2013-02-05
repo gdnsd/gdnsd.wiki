@@ -8,10 +8,8 @@ Documentation:
     * [[GdnsdPluginWeighted]]
     * [[GdnsdPluginMetafo]]
     * [[GdnsdPluginGeoip]]
+    * [[GdnsdPluginExtmon]]
 * Misc:
     * [[GdnsdGeoipTest]] - For plugin_geoip
     * [[GdnsdManual]] - Misc
     * [[GdnsdPluginApi]] - Not very stable
-
-Development:
-* [[Status]] - Current state and short-term planning
