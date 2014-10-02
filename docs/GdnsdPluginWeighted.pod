@@ -10,7 +10,7 @@ Example plugin config:
   plugins => {
     weighted => {
       multi = false # default
-      service_types = none
+      service_types = up
       up_thresh => 0.5 # default
       corpwww => {
         lb01 = [ lb01.example.com., 99 ]
@@ -29,8 +29,8 @@ Example plugin config:
         up_thresh => 0.01,
         pubhost01 = [ 192.0.2.1, 44 ]
         pubhost02 = [ 192.0.2.2, 11 ]
-        pubhost02 = [ 192.0.2.3, 11 ]
-        pubhost02 = [ 192.0.2.4, 11 ]
+        pubhost03 = [ 192.0.2.3, 11 ]
+        pubhost04 = [ 192.0.2.4, 11 ]
       }
       cdnwww => {
         service_types = web_check
@@ -63,6 +63,7 @@ Example plugin config:
         }
       }
       cn => {
+        service_types = my_cn_check
         foo = [ lb01.example.com., 99 ]
         bar = [ lb02.example.com., 15 ]
       }
@@ -73,7 +74,7 @@ Zonefile RRs referencing the above:
 
   www.corp   300 DYNC weighted!corpwww
   www6.front 300 DYNA weighted!frontwww6
-  www        300 DYNA weighted!pubwww
+  www        300 DYNC weighted!pubwww
   cdn        300 DYNA weighted!cdnwww
   mixed-a    300 DYNA weighted!mixed
   cnames     300 DYNC weighted!cn
@@ -87,18 +88,15 @@ based on dynamic-weighted probabilities.
 =head1 CONFIGURATION - TOP LEVEL
 
 At the top level, there are three special parameter keys: C<service_types>,
-C<up_thresh>, and C<multi>.  These only affect the behavior of address
-(C<DYNA>) lookups.  They are ignored for CNAME (C<DYNC>) lookups.  All
-of these keys are inherited and override-able at the per-resource and
-per-address-family levels.
+C<up_thresh>, and C<multi>.  C<multi> is ignored for CNAME-based
+resources.  All of these keys are inherited and
+override-able at the per-resource and per-address-family levels.
 
-The top-level default C<service_types> is C<default>, which is a built-in
-service type provided by gdnsd.  For more information about
+C<service_types> sets how the applicable addresses or CNAMEs are
+monitored.  The top-level default C<service_types> is C<up>, which is a
+built-in service type provided by gdnsd.  For more information about
 configuring non-default service type's, see the main L<gdnsd.config(5)>
-documentation.  The default polls the C</> URL at each IP address
-on port 80 for a "200 OK" response every 10 seconds, and has
-some anti-flap parameters that stabilize the state against isolated,
-intermittent failures.
+documentation.
 
 C<multi> is a boolean that can be C<true> or C<false>, and defaults to
 C<false>.  C<multi> controls the behavior of the algorithm
@@ -136,22 +134,24 @@ auto-detected.
 
 Resources which contain weighted lists of CNAMEs
 rather than addresses can only be used with C<DYNC> RRs in zonefiles, whereas
-those that contain only addresses can be used in C<DYNA>
+those that contain only addresses can be used in either C<DYNC> or C<DYNA>
 RRs.
 
 =head1 CONFIGURATION - CNAMES
 
 When configuring cnames, the value of each item should be
 C<[ CNAME, WEIGHT ]>, and the resource will be useful for C<DYNC> zonefile
-records, resolving to a weighted CNAME record in responses.  The weighting
-decision will return a single CNAME answer, with the probability of each
-choice being C<weight / total_weight>.
+records, resolving to a weighted CNAME record in responses.  The selection
+algorithm based on weights and monitoring results is as documented below
+for addresses in the B<THE UNGROUPED SINGLE CASE>, since groups of
+CNAMEs cannot be configured, and the C<multi> option is not valid for them.
 
 If the CNAMEs are not fully-qualified (do not end in "."), the current
 C<$ORIGIN> value for the zonefile RR being queried will be appended to
 complete the name, much as you would expect if the same not-fully-qualified
 name were substituted into the zonefiles everywhere the relevant DYNC record
-exists.
+exists.  Monitoring will be based on the originally-configured CNAME text
+exactly as it was entered (including the terminal dot or the lack thereof).
 
 =head1 CONFIGURATION - ADDRESSES
 
@@ -177,7 +177,7 @@ is an array of C<[ IPADDR, WEIGHT ]>.
 
 When answering a query in this case, first the weights are converted to
 dynamic weights.  The dynamic weight of an address is its configured weight
-if the monitored state is C<UP> or C<DANGER>, or zero if the monitored
+if the monitored state is C<UP>, or zero if the monitored
 state is C<DOWN>.  The dynamic weights are summed to produce a dynamic
 weight total, and then a single address to respond with is chosen from the
 set, with each address having the odds C<addr_dynamic_weight /
@@ -344,14 +344,13 @@ The gdnsd manual.
 
 =head1 COPYRIGHT AND LICENSE
 
-Copyright (c) 2012 Anton Tolchanov <me@knyar.net>,
-Brandon L Black <blblack@gmail.com> and Jay Reitz <jreitz@gmail.com>
+Copyright (c) 2014 Anton Tolchanov <me@knyar.net>,
+Brandon L Black <blblack@gmail.com>, and Jay Reitz <jreitz@gmail.com>
 
-This file is part of gdnsd-plugin-weighted.
+This file is part of gdnsd.
 
 gdnsd-plugin-weighted is free software: you can redistribute it and/or
-modify
-it under the terms of the GNU General Public License as published by
+modify it under the terms of the GNU General Public License as published by
 the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 

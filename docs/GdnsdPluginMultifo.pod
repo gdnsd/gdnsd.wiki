@@ -10,7 +10,7 @@ Example plugin config:
   plugins => {
     multifo => {
       up_thresh => 0.3
-      service_types => default,
+      service_types => up,
       v4www => {
         lb01 => 192.0.2.200,
         lb02 => 192.0.2.201,
@@ -25,7 +25,7 @@ Example plugin config:
       }
       pubwww => {
         up_thresh => 0.5
-        service_types => [ corpwww_type, default ],
+        service_types => corpwww_type
         addrs_v4 => [ 192.0.2.100, 192.0.2.101, 192.0.2.102 ]
         addrs_v6 => {
           service_types => [ up ],
@@ -109,13 +109,13 @@ the following are equivalent:
 
 All of the addresses for all of the resources are monitored using the
 per-address-family inherited C<service_types> specified (default would be
-simple HTTP/1.0 monitoring for C<200 OK> on port 80).  When the core daemon
+the static virtual monitor C<up>).  When the core daemon
 requests a lookup for address records of a given family on one of this
 plugin's resources, it goes through essentially the following process to
 determine the set of response addresses for that address family: 1) Add all
 non-DOWN addresses to the result set.  2) If the set of non-DOWN addresses
 fail the up_thresh check, add *all* addresses to the result set as a
-fallback.  3) If any address is in the DOWN or even DANGER state, cut the
+fallback.  3) If any address is in the DOWN state, cut the
 zonefile-specified TTL in half
 
 This process is repeated independently for each of the IPv4 and IPv6
@@ -125,10 +125,8 @@ up_thresh check follow:
 
 =head1 UP THRESH
 
-Any non-DOWN address is considered an acceptable result for up_thresh
-purposes, even ones in the transitional DANGER state.  If there are not
-"enough" non-DOWN addresses to pass the threshold (per address family), all
-addresses (of a given address family) will be returned as a fallback.
+If there are not enough UP addresses to pass the threshold (per address family),
+all addresses (of a given address family) will be returned as a fallback.
 
 The threshold is implemented mathematically as in the following pseudo-code
 C<if(non_down E<gt>= ceil(thresh * total)) threshold_passed;>.  For
