@@ -98,7 +98,7 @@ client's network address.
 The configuration of this plugin can reference several external
 configuration and/or data files.  By default, all files referenced in
 this plugin's configuration are loaded from the F<geoip> subdirectory
-of the daemon's configuration directory (default F<@GDNSD_DEFPATH_CONFIG@>).
+of the daemon's configuration directory (default F</etc/gdnsd>).
 You can load from other locations by specifying absolute file paths.
 
 =head1 CONFIGURATION - TOP-LEVEL

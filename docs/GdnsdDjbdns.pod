@@ -5,7 +5,7 @@ gdnsd.djbdns - gdnsd support for the djbdns tinydns zone data format
 
 =head1 SYNOPSIS
 
-  @GDNSD_DEFPATH_CONFIG@/djbdns/my-djbdns-datafile:
+  /etc/gdnsd/djbdns/my-djbdns-datafile:
     Zexample.com:a.ns.example.com:hostmaster.example.com::::::86400
     &example.com:192.0.2.1:a.ns.example.com.:86400
     &example.com:192.0.2.2:b.ns.example.com.:86400
@@ -25,7 +25,7 @@ users loading data from this in production.
 
 The djbdns zone data backend loads all files found within
 the F<djbdns> subdirectory of the daemon config directory,
-default F<@GDNSD_DEFPATH_CONFIG@/djbdns/>.  Each file can contain
+default F</etc/gdnsd/djbdns/>.  Each file can contain
 multiple zones (identified by C<Z> records).
 
 At this time, unlike the RFC1035 zone data backend, the djbdns

@@ -5,7 +5,7 @@ gdnsd - An authoritative DNS daemon
 
 =head1 SYNOPSIS
 
-  Usage: gdnsd [-fsSD] [-c @GDNSD_DEFPATH_CONFIG@] <action>
+  Usage: gdnsd [-fsSD] [-c /etc/gdnsd] <action>
     -D - Enable verbose debug output
     -f - Foreground mode for start/restart-like actions
     -s - Force 'zones_strict_startup = true' for this invocation
@@ -43,7 +43,7 @@ in the zones directory and listen on port 53 of C<0.0.0.0> and C<::>
 using default settings.  It will also, by default, automatically process
 changes (add/delete/update) to the set of zonefiles present in the zones
 directory, which defaults to the F<zones/> subdirectory of the configuration
-directory (C<@GDNSD_DEFPATH_CONFIG@/zones/>).
+directory (C</etc/gdnsd/zones/>).
 
 =head1 COMMANDLINE OPTION FLAGS
 
@@ -51,7 +51,7 @@ directory (C<@GDNSD_DEFPATH_CONFIG@/zones/>).
 
 =item B<-c>
 
-Set the configuration directory, defaults to F<@GDNSD_DEFPATH_CONFIG@>.
+Set the configuration directory, defaults to F</etc/gdnsd>.
 
 =item B<-f>
 
@@ -177,7 +177,7 @@ things like the ubiquitous B<--help> and B<--version>.
 The directory for standard RFC1035 zone files (the default
 zone data backend) is the subdirectory named C<zones> in the
 configuration directory, so the default would be
-F<@GDNSD_DEFPATH_CONFIG@/zones/>.
+F</etc/gdnsd/zones/>.
 
 RFC1035 zone files are the traditional zone file format that
 one typically uses with e.g. BIND.  For more information on
@@ -247,7 +247,7 @@ choses to default to the "parent" role in these conflict cases.
 
 There is now experimental support for djbdns-format zonefiles
 in the F<djbdns> subdirectory of the config directory
-(default F<@GDNSD_DEFPATH_CONFIG@/djbdns/>.  For more information
+(default F</etc/gdnsd/djbdns/>.  For more information
 see L<gdnsd.djbdns(5)>.
 
 If the same zone is specified via more than one zone data backend
@@ -261,33 +261,33 @@ Important directory paths for the core daemon code:
 
 =over 4
 
-=item F<@GDNSD_DEFPATH_CONFIG@>
+=item F</etc/gdnsd>
 
 Default configuration directory, unless overriden via C<-c>.  The
 primary configuration file is always the file F<config> in the
 configuration directory.
 
-=item F<@GDNSD_DEFPATH_RUN@>
+=item F</var/run/gdnsd>
 
 Default run_dir.  The daemon will store a pidfile here (which is
 not intended for reliable text-based consumption by third parties).
 See the entry for C<run_dir> in the L<gdnsd.config(5)> manpage
 for more information about this directory.
 
-=item F<@GDNSD_DEFPATH_STATE@>
+=item F</var/lib/gdnsd>
 
 Default state_dir.  The F<admin_state> file is read from this directory
 for administrative state-overrides on monitored resouces, see below
 in the FILES section.  See the entry for C<state_dir> in the
 L<gdnsd.config(5)> manpage for more information about this directory.
 
-=item F<@GDNSD_DEFPATH_LIB@>
+=item F</usr/lib64/gdnsd>
 
 This is the default path that plugin shared libraries are loaded from.
 Other directories can be prepended to the search path via the configuration
 option C<plugin_search_path>, documented in L<gdnsd.config(5)>.
 
-=item F<@GDNSD_DEFPATH_LIBEXEC@>
+=item F</usr/libexec/gdnsd>
 
 This is the default path for daemon-private executables that users should
 not run.  The only current case is F<gdnsd_extmon_helper> for the
@@ -296,7 +296,7 @@ configuration, documented in L<gdnsd-plugin-extmon(8)>.
 
 =back
 
-=head1 ADMIN STATE FILE - F<@GDNSD_DEFPATH_STATE@/admin_state>
+=head1 ADMIN STATE FILE - F</var/lib/gdnsd/admin_state>
 
 This file is the input for administrative state overrides affecting plugin
 resolution decisions.  The intent of this file is to allow explicit, human
@@ -328,7 +328,7 @@ is especially handy for making exceptions to glob-matches.
 
 Example:
 
-    @GDNSD_DEFPATH_STATE@/admin_state:
+    /var/lib/gdnsd/admin_state:
         2001:db8::2:123/my_http_check => DOWN # down a specific res+stype
         foo.example.com./extmon_ping => UP # up a specific res+stype
         192.0.2.1/* => DOWN # down all service_types for this address
@@ -350,7 +350,7 @@ forced state.
 
 Example:
 
-    @GDNSD_DEFPATH_STATE@/admin_state:
+    /var/lib/gdnsd/admin_state:
         geoip/map3/dc-us => DOWN # down dc-us in geoip map3
         */dc-jp => DOWN # down all datacenters named dc-jp for geoip and metafo
         metafo/res_www/dc-jp => UP # exception to above
