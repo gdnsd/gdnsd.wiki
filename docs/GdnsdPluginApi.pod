@@ -21,7 +21,7 @@ gdnsd-plugin-api - How to write gdnsd plugin code
     # only 'start', 'restart', and 'condrestart' continue past this point
     [ M] void plugin_foo_init_monitors(struct ev_loop* mon_loop)
     [ M] void plugin_foo_start_monitors(struct ev_loop* mon_loop)
-    [R ] void plugin_foo_pre_run(struct ev_loop* loop)
+    [R ] void plugin_foo_pre_run()
     [R ] void plugin_foo_iothread_init(unsigned threadnum)
 
     -- runtime stuff (called from main or zonefile thread)
