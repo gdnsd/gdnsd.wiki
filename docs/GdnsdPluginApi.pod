@@ -1,4 +1,3 @@
-
 =head1 NAME
 
 gdnsd-plugin-api - How to write gdnsd plugin code
@@ -298,12 +297,11 @@ threads themselves, so that a thread-aware malloc can avoid false sharing.
 
 At this point, gdnsd is ready to begin serving DNS queries.  After all
 I/O threads have finished initialization (and thus moved on to already
-serving requests), the primary thread will enter the libev loop
-mentioned above and remain under its control until daemon exit time.
-During this time the only direct callback your plugin will receive
-from I/O thread contexts is C<plugin_foo_resolve>.  If you registered
-any libev watchers during pre_run, you will also receive relevant
-callbacks there in the monitoring thread's execution context.
+serving requests), the primary thread will do its own thing for managing
+daemon lifecycle and signals and such.
+
+During runtime the only direct callbacks your plugin will receive
+from I/O thread contexts are C<plugin_foo_resolve> and C<plugin_foo_map_res>.
 
 As a general style rule, the runtime resolver callback is not allowed
 to block or fail.  It is expected to respond immediately with valid
@@ -349,29 +347,22 @@ plugin to indicate the up/down state and TTL of the response placed
 in the C<dyn_result_t>, which is used to carry these values upwards
 through nested meta-plugins (e.g. multifo -> metafo -> geoip).
 
-When a signal is sent to stop the daemon, the primary thread's libev
-loop will return and no further watcher callbacks (set up via pre_run()
-or start_monitors()) will be invoked.  The main daemon will syslog()
-some final stats output and invoke C<exit()> to terminate the process.
-This in turn unwinds the stack of C<atexit()> handlers.  First will be
-a handler which cancels and joins all of the outstanding I/O threads,
-then comes another which invokes each plugin's C<plugin_foo_exit()>
-from the main thread's context.  You can log any stats output you wish
-here, and/or destruct any resources you wish (no worry about races from
-io thread access, they're all dead now).
-
 The C<map_res> callback may also be
 called at any time during normal runtime as a result of zonefiles being
 dynamically reloaded.  These should be readonly operations so there
 shouldn't be any locking concerns.  It's important that these calls
 never fail fatally.  Simply log an error and return -1.
 
+At the time of daemon exit, C<plugin_foo_exit()> may be called in developer
+builds as a hook to e.g. unwind complex runtime memory allocation routines
+for valgrind verification.  It's never called in regular production builds.
+
 =head1 THREADING
 
-gdnsd uses POSIX threads.  Only the runtime resolve callback
-C<plugin_foo_resolve> needs to to concern itself with thread safety.
-It can and will be called from multiple POSIX threads simultaneously
-for runtime requests.
+gdnsd uses POSIX threads.  Only the runtime resolve callbacks
+C<plugin_foo_map_res> and C<plugin_foo_resolve> need to to concern themselves
+with thread safety.  They can and will be called from multiple POSIX threads
+simultaneously for runtime requests.
 
 The simplest (but least-performant) way to ensure thread-safety would
 be to wrap the contents of this function in a pthread mutex.
@@ -487,6 +478,30 @@ its matching set of changes.
 
 =head1 RECENT API CHANGES
 
+=head2 Version 17
+
+This corresponds with the release of 2.2.0
+
+Changes versus version 16:
+
+C<gdnsd_dname_isparentof()> removed (can be trivially replaced using
+C<gdnsd_dname_isinzone()> if necessary).
+
+The PRNG interfaces have changed completely.  The old interface returned a
+C<gdnsd_rstate_t*> from the call C<gdnsd_rand_init()>, which could then be
+passed to either of C<gdnsd_rand_get32()> or C<gdnsd_rand_get64()> to get
+unsigned 32-bit or 64-bit random numbers, respectively.  The replacement
+interface has split the 32-bit and 64-bit random number generators into
+separate interfaces and state structures.
+
+For a 32-bit PRNG, call C<gdnsd_rand32_init()> which returns a
+C<gdnsd_rstate32_t*>, which can then be passed to C<gdnsd_rand32_get()>
+to obtain unsigned 32-bit random numbers.
+
+For a 64-bit PRNG, call C<gdnsd_rand64_init()> which returns a
+C<gdnsd_rstate64_t*>, which can then be passed to C<gdnsd_rand64_get()>
+to obtain unsigned 64-bit random numbers.
+
 =head2 Version 15/16
 
 This corresponds with the release of 2.0.0 and 2.1.0
@@ -550,7 +565,7 @@ as 15 otherwise.
 The source for the included addr/cname-resolution plugins C<null>,
 C<reflect>, C<static>, C<simplefo>, C<multifo>, C<weighted>, C<metafo>,
 and C<geoip>.  The source for the included monitoring plugins
-C<http_status>, C<tcp_connect>, and C<extmon>.
+C<http_status>, C<tcp_connect>, C<extmon>, and C<extfile>.
 
 L<gdnsd(8)>, L<gdnsd.config(5)>, L<gdnsd.zonefile(5)>
 
