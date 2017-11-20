@@ -17,6 +17,5 @@ Documentation:
     * [[GdnsdPluginNull]]
 * Misc:
     * [[GdnsdGeoipTest]] - For plugin_geoip
-    * [[GdnsdManual]] - Misc
     * [[GdnsdPluginApi]] - Not very stable
     * [[GdnsdDjbdns]] - djbdns zonefiles
