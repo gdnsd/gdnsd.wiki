@@ -93,7 +93,7 @@ plugins named C<foo> and C<bar>, the plugins hash might look like this:
 
 Note that a short-form plugin name (e.g. C<foo>) maps to a shared
 library named F<plugin_foo.so>.  Plugins will be loaded from the
-directory F</usr/lib64/gdnsd> by default, but this path can be
+directory F</usr/lib/gdnsd> by default, but this path can be
 overridden in the C<options> section of the gdnsd configuration.
 
 The basic syntactic structure of your plugin's config hash follows the
@@ -553,7 +553,7 @@ fit in these can be placed elsewhere (e.g. C<_start_monitors()>, C<_pre_run()>, 
 C<_load_config()> as appropriate).
 
 The type C<vscf_data_t*> in callback arguments used to be C<const>, and now it is
-not.  Similar changes occured in many places in the vscf API in general.  Just remove
+not.  Similar changes occurred in many places in the vscf API in general.  Just remove
 const from your plugin's local vscf pointers and recompile.
 
 Version 16 was bumped just to require a recompile (some formerly-exported funcs

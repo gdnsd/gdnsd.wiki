@@ -22,6 +22,7 @@ Example plugin config:
     svc_alwaysfail_via_timeout => {
       plugin => "extmon",
       timeout => 2,
+      max_proc => 10,
       cmd => ["/bin/sh", "-c", "sleep 5"]
     }
   }
@@ -56,7 +57,7 @@ helper here.  Note that in this case you're probably also
 having to set the daemon-global config option
 C<plugin_search_path> as well, since locating plugin
 objects uses similar mechanisms to find the installation's
-plugin library path (default F</usr/lib64/gdnsd>) as well.
+plugin library path (default F</usr/lib/gdnsd>) as well.
 
 =item B<helper_failure_action>
 
@@ -100,8 +101,7 @@ facilities, start the argument list with e.g. C<"/bin/sh", "-c", ...>.
 All argument strings are searched for the magic string C<%%ITEM%%> (which
 can appear multiple times per argument).  Everywhere this magic string is
 found, the IP address or CNAME text of the resource being monitored will
-be substituted in its place. B<Please note:> Previous versions of gdnsd 
-used the string C<%%IPADDR%%> which has been deprecated in the 1.x branch.
+be substituted in its place.
 
 The command must exit with an exit value of zero for success or non-zero
 for failure.
@@ -123,6 +123,17 @@ and failure on every run, so will the internal state and so will the resulting
 changes in resolution.  Useful if extmon is actually gathering state from an
 external complex monitoring environment that has already taken care of things
 like anti-flap measures.
+
+=item B<max_proc>
+
+Interger, default 0 (unlimited).
+
+The maximum number of concurrent processes to spawn.
+
+This sets the limit on the number of concurrent commands that will be run.
+If the limit is exceeded, excess commands are rescheduled for 0.1 seconds
+later. After a few runs, the processes will be spread out enough to run
+without running into the limit.
 
 =back
 

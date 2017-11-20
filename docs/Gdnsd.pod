@@ -321,11 +321,11 @@ for more information about this directory.
 =item F</var/lib/gdnsd>
 
 Default state_dir.  The F<admin_state> file is read from this directory
-for administrative state-overrides on monitored resouces, see below
+for administrative state-overrides on monitored resources, see below
 in the FILES section.  See the entry for C<state_dir> in the
 L<gdnsd.config(5)> manpage for more information about this directory.
 
-=item F</usr/lib64/gdnsd>
+=item F</usr/lib/gdnsd>
 
 This is the default path that plugin shared libraries are loaded from.
 Other directories can be prepended to the search path via the configuration
