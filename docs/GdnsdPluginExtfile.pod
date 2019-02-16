@@ -16,7 +16,7 @@ Example service_types config:
     }
     ext2 => {
       plugin => "extfile",
-      file => "ext2data", # def dir: /var/lib/gdnsd/extfile/
+      file => "ext2data", # def dir: /usr/local/var/lib/gdnsd/extfile/
     },
   }
 
@@ -63,7 +63,7 @@ Example extfile data defining the resource + service_types specified above:
     lb02.example.com. => UP/30
     lb03 => UP/45
 
-  /var/lib/gdnsd/extfile/ext2data:
+  /usr/local/var/lib/gdnsd/extfile/ext2data:
     192.0.2.200 => DOWN
     192.0.2.201 => UP
     192.0.2.202 => UP
@@ -153,7 +153,7 @@ C<direct> if true, otherwise mode defaults to C<monitor>.
 
 String filename, required.  This sets the name of the file
 to load results from.  If the pathname is not absolute, it
-will be considered relative to F</var/lib/gdnsd/extfile/>.
+will be considered relative to F</usr/local/var/lib/gdnsd/extfile/>.
 
 =item B<def_ttl>
 

@@ -29,7 +29,7 @@ Example plugin config:
 
   # optional, if installed path confuses the daemon...
   plugins => {
-    extmon => { helper_path => "/usr/libexec/gdnsd/gdnsd_extmon_helper" }
+    extmon => { helper_path => "/usr/local/libexec/gdnsd/gdnsd_extmon_helper" }
   }
 
 =head1 DESCRIPTION
@@ -50,14 +50,10 @@ String pathname, optional.
 
 Normally, this plugin will successfully locate its helper
 binary F<gdnsd_extmon_helper> in the installation libexec
-directory at F</usr/libexec/gdnsd/gdnsd_extmon_helper>.
+directory at F</usr/local/libexec/gdnsd/gdnsd_extmon_helper>.
 If for some reason it can't do so, e.g. due to a relocated
 installation, you can set an explicit full pathname to the
-helper here.  Note that in this case you're probably also
-having to set the daemon-global config option
-C<plugin_search_path> as well, since locating plugin
-objects uses similar mechanisms to find the installation's
-plugin library path (default F</usr/lib/gdnsd>) as well.
+helper here.
 
 =item B<helper_failure_action>
 

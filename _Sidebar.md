@@ -1,7 +1,9 @@
 Documentation:
 * [[Gdnsd]] - The daemon itself
+* [[Gdnsdctl]] - The gdnsdctl control socket client
 * [[GdnsdConfig]] - Configfile syntax
 * [[GdnsdZonefile]] - Zonefile syntax
+* [[GdnsdGeoipTest]] - CLI examination of plugin_geoip config
 * Plugins:
     * [[GdnsdPluginSimplefo]]
     * [[GdnsdPluginMultifo]]
@@ -15,7 +17,3 @@ Documentation:
     * [[GdnsdPluginStatic]]
     * [[GdnsdPluginReflect]]
     * [[GdnsdPluginNull]]
-* Misc:
-    * [[GdnsdGeoipTest]] - For plugin_geoip
-    * [[GdnsdPluginApi]] - Not very stable
-    * [[GdnsdDjbdns]] - djbdns zonefiles
