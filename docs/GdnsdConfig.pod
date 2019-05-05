@@ -72,7 +72,7 @@ good reasons to raise this value in practice.
 
 =item B<min_ttl>
 
-Integer seconds, default 5, range 1 - 86400 (1 day).
+Integer seconds, default 5, range 0 - 86400 (1 day).
 This is the global minimum TTL.  Any TTL found in a zone which
 is below this value will be clamped to this value with a warning,
 including the minimum TTLs of DYN[AC] records and SOA ncache TTLs.
@@ -513,13 +513,26 @@ against a gdnsd server.
 =item B<acme_challenge_ttl>
 
 Integer seconds, range 60-3600, default 600.  For temporary ACME DNS-01
-challenge data added via C<gdnsdctl acme-dns-01 ...>, this sets both the
-time until the TXT records auto-expire from the server and dissappear,
-and also the TTL of the RRs themselves.  The TTL of static TXT records
-in zonefiles which happen to have C<_acme-challenge> as their leading
-label are also forced to this TTL regardless of the zonefile-level TTL,
+challenge data added via C<gdnsdctl acme-dns-01 ...>, this sets the time
+until the TXT records auto-expire from the server and dissappear.
+
+See the L<gdnsdctl(8)> documentation about C<acme-dns-01> for more details.
+
+=item B<acme_challenge_dns_ttl>
+
+Integer seconds, range 0-3600, default 0.  For temporary ACME DNS-01
+challenge data added via C<gdnsdctl acme-dns-01 ...>, this sets the DNS TTL
+value which is used in response TXT RRs.
+
+In previous versions, the DNS TTL value mirrored the expiry TTL from
+C<acme_challenge_ttl> above.  However, this (non-zero DNS TTLs for these
+records in general) has lead to confusing issues in the real world with ACME
+servers under certain conditions.
+
+Note that static zonefile RRs with C<_acme-challenge> as their leading label
+are also forced to this TTL regardless of the zonefile-level explicit TTL,
 to avoid cases of mixed TTLs when mixing static and dynamic records in
-server outputs.  See the L<gdnsdctl(8)> documentation for more details.
+server outputs.
 
 =item B<nsid>
 
@@ -552,23 +565,25 @@ C<CNAME>.  This implies no chasing of the target (right-hand-side) name to emit
 any further answer-section records or delegations related to the target, even if
 they exist in the local data of the same zone.
 
-This behavior is desirable because:
-* RFC 7871 (edns-client-subnet) actually recommends it for at least subnet
-  differentiated responses, because otherwise it's ambiguous which
-  of the multiple answer-section records the subnet scoping applies to, and
-  caches invariably have to take a pessimistic view and subnet-fragment cache
-  entries pointlessly.  This is the most-compelling rationale, and it has impact
-  on what kind of efficient geodns setups can work at all for certain use-cases.
-* It adheres to the general principle we're following in all other responses: to
-  not send data the recursor didn't explicitly ask for, as other records may
-  already be cached and unecessary to transfer.
-* It helps minimize response sizes, which is a good thing in general and will
-  especially help if we implement DNSSEC in the future.
-* If this were the fixed behavior of the server, rather than configurable, it
-  would significantly simplify the code and make lookups more efficient (these
-  gains are not realized by the experimental optional version).
+This behavior is desirable for a few reasons:
 
-It's also RFC-questionable.  The original RFC1034 algorithms ask that
+RFC 7871 (edns-client-subnet) actually recommends it for at least subnet
+differentiated responses, because otherwise it's ambiguous which of the
+multiple answer-section records the subnet scoping applies to, and caches
+invariably have to take a pessimistic view and subnet-fragment cache entries
+pointlessly.  This is the most-compelling rationale, and it has impact on what
+kind of efficient geodns setups can work at all for certain use-cases.
+
+It also adheres to the general principle of minimal responses we adhere to
+elsewhere (caches may have the target cached already anyways), and it helps
+minimize response sizes (reduce reflection, and esp helpful for DNSSEC in the
+future).
+
+Also, if this were the fixed behavior of the server, rather than configurable,
+it would significantly simplify the code and make lookups more efficient (these
+gains are not realized by the experimental optional version).
+
+However, it's also RFC-questionable.  The original RFC1034 algorithms ask that
 authoritative servers complete local CNAME chains from local data (which this
 violates), but also requires recursors to complete them remotely (which makes
 this work, and which most do now, but historically some older implementations
@@ -578,21 +593,14 @@ from actual negative "No Data" responses about the next name in the chain by
 the fact that we don't emit an SOA record in the auth section.
 
 This was originally intended to be the fixed behavior of gdnsd-3, but it was
-reverted at the last minute over interoperability fears.  I believe it works
-well with almost all recursors in the world, and has been explicitly tested
-with good results against a number of major modern implementations and open
-recursors.
+reverted at the last minute over interoperability fears.
 
-However, in late 2018 I was able to find a very small handful of random open
-recursors on the Internet, of unknown software version and provenance, which
-didn't like it (they would fail to chase a zone-local CNAME chain with multiple
-queries to the authserver in response to a singular query from one of their
-clients, but would eventually assemble the whole chain into their caches in
-response to multiple client queries over time).  These random broken servers
-may not be important in the big picture, though, and are likely poorly
-unmaintained, little-used, and/or easily compromised.  For now, I think it's
-worth having the option here for experimentation.  We may try again to turn
-this on by default with gdnsd-4, depending on how such experimentation goes!
+Update 2019-04: this has now been tested pretty widely on the Internet and
+there has been no evidence so far of breakage or failure reports from real
+users.  Assuming it continues to work over the longer term, this
+C<experimental_no_chain> behavior will likely become the default, fixed
+behavior of gdnsd 4.x with no option to disable it, so that we can build other
+assumptions on top of this.
 
 =item B<disable_cookies>
 
